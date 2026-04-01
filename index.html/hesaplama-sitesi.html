@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HesapLab – Türkiye Hesaplama Araçları 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Karla:wght@400;500;600&display=swap" rel="stylesheet" />
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          heading: ['Syne', 'sans-serif'],
+          mono: ['DM Mono', 'monospace'],
+          body: ['Karla', 'sans-serif'],
+        },
+        colors: {
+          brand: {
+            50: '#f0fdf9',
+            100: '#ccfbef',
+            200: '#99f6e0',
+            300: '#5eead4',
+            400: '#2dd4bf',
+            500: '#14b8a6',
+            600: '#0d9488',
+            700: '#0f766e',
+            800: '#115e59',
+            900: '#134e4a',
+          },
+          surface: {
+            900: '#0a0f0f',
+            800: '#0f1a1a',
+            700: '#162424',
+            600: '#1e3030',
+            500: '#264040',
+          },
+          accent: '#f97316',
+        },
+      },
+    },
+  };
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Karla', sans-serif; }
+  h1, h2, h3, h4, .font-heading { font-family: 'Syne', sans-serif; }
+  .font-mono { font-family: 'DM Mono', monospace; }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+
+  /* Gradient mesh background */
+  .mesh-bg {
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(13, 148, 136, 0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(249, 115, 22, 0.08) 0%, transparent 60%),
+      #0a0f0f;
+  }
+  .light .mesh-bg {
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(13, 148, 136, 0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(249, 115, 22, 0.05) 0%, transparent 60%),
+      #f8fffe;
+  }
+
+  /* Card glass */
+  .glass-card {
+    background: rgba(15, 26, 26, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+  .light .glass-card {
+    background: rgba(255,255,255,0.75);
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+
+  /* Tab active */
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0d9488, #0f766e);
+    color: #fff;
+    box-shadow: 0 0 24px rgba(13, 148, 136, 0.35);
+  }
+  .tab-btn {
+    transition: all 0.25s ease;
+  }
+  .tab-btn:not(.active):hover {
+    background: rgba(13, 148, 136, 0.15);
+    color: #2dd4bf;
+  }
+
+  /* Input */
+  .inp {
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    color: #e2fffe;
+    border-radius: 10px;
+    padding: 10px 14px;
+    width: 100%;
+    font-family: 'Karla', sans-serif;
+    font-size: 15px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .light .inp {
+    background: rgba(0,0,0,0.04);
+    border: 1.5px solid rgba(0,0,0,0.15);
+    color: #0a2020;
+  }
+  .inp:focus { border-color: #14b8a6; box-shadow: 0 0 0 3px rgba(20,184,166,0.15); }
+  .inp::placeholder { color: rgba(255,255,255,0.3); }
+  .light .inp::placeholder { color: rgba(0,0,0,0.3); }
+
+  /* Select */
+  select.inp { cursor: pointer; }
+
+  /* Result table */
+  .result-row { border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .light .result-row { border-bottom: 1px solid rgba(0,0,0,0.06); }
+  .result-row:last-child { border-bottom: none; }
+
+  /* Button primary */
+  .btn-primary {
+    background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.15);
+    box-shadow: 0 0 20px rgba(13,148,136,0.4);
+    transform: translateY(-1px);
+  }
+  .btn-primary:active { transform: translateY(0); filter: brightness(0.95); }
+
+  /* Copy button */
+  .btn-copy {
+    background: rgba(249,115,22,0.12);
+    border: 1.5px solid rgba(249,115,22,0.4);
+    color: #f97316;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 8px 18px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .btn-copy:hover { background: rgba(249,115,22,0.22); }
+  .btn-copy.copied { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.5); color: #22c55e; }
+
+  /* Logo pulse dot */
+  @keyframes pulse-dot {
+    0%,100% { opacity:1; transform: scale(1); }
+    50% { opacity:0.6; transform: scale(1.4); }
+  }
+  .pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+
+  /* Fade-in panel */
+  .calc-panel { display: none; }
+  .calc-panel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: none; } }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(13,148,136,0.4); border-radius: 10px; }
+
+  /* Mobile nav scroll */
+  .tab-scroll { overflow-x: auto; scrollbar-width: none; }
+  .tab-scroll::-webkit-scrollbar { display: none; }
+
+  /* Dark mode toggle */
+  #themeToggle { cursor: pointer; }
+
+  /* Result badge */
+  .badge-positive { color: #34d399; }
+  .badge-negative { color: #f87171; }
+  .badge-neutral { color: #94a3b8; }
+
+  /* Light mode text overrides */
+  .light { color: #1a2e2e; }
+  .light .text-slate-300 { color: #374151; }
+  .light .text-slate-400 { color: #4b5563; }
+  .light .text-slate-500 { color: #6b7280; }
+  .light .text-teal-300 { color: #0d9488; }
+  .light .text-teal-400 { color: #0f766e; }
+  .light .text-white { color: #0a2020; }
+
+  /* Kredi tablosu */
+  .kredi-table th {
+    background: rgba(13,148,136,0.15);
+    color: #2dd4bf;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 10px 12px;
+  }
+  .light .kredi-table th { background: rgba(13,148,136,0.1); }
+  .kredi-table td { padding: 9px 12px; font-family: 'DM Mono', monospace; font-size: 13px; }
+  .kredi-table tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
+  .light .kredi-table tr:nth-child(even) td { background: rgba(0,0,0,0.03); }
+
+  /* Section label */
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #14b8a6;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  /* Sticky header */
+  .sticky-header { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(24px); }
+</style>
+</head>
+<body class="dark mesh-bg min-h-screen text-white">
+
+<!-- HEADER -->
+<header class="sticky-header border-b border-white/5 px-4 py-3">
+  <div class="max-w-5xl mx-auto flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="relative">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-400 to-teal-700 flex items-center justify-center font-heading font-800 text-white text-sm">H</div>
+        <div class="pulse-dot absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-orange-400"></div>
+      </div>
+      <div>
+        <div class="font-heading font-800 text-white text-lg leading-none">HesapLab</div>
+        <div class="text-teal-400 text-xs font-mono leading-none mt-0.5">2026 · Türkiye</div>
+      </div>
+    </div>
+    <button id="themeToggle" onclick="toggleTheme()" class="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 text-slate-300 hover:border-teal-400/40 hover:text-teal-300 transition-all text-sm font-heading">
+      <span id="themeIcon">☀️</span>
+      <span id="themeLabel">Açık Mod</span>
+    </button>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="max-w-5xl mx-auto px-4 pt-10 pb-6">
+  <div class="mb-2 text-xs font-mono text-teal-400 tracking-widest uppercase">Türkiye Finansal Araçları</div>
+  <h1 class="font-heading text-4xl sm:text-5xl font-800 text-white leading-tight mb-3">
+    Her hesabın<br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-teal-500">doğru cevabı</span>
+  </h1>
+  <p class="text-slate-400 text-base max-w-xl">2026 vergi dilimleri, güncel enerji tarifeleri ve banka faizleriyle hesap yapın. Ücretsiz, hızlı, gizlilik odaklı.</p>
+</div>
+
+<!-- TABS -->
+<div class="max-w-5xl mx-auto px-4 mb-6">
+  <div class="tab-scroll glass-card rounded-2xl p-2 flex gap-2 w-full">
+    <button class="tab-btn active flex-1 min-w-[120px] rounded-xl px-4 py-3 text-sm font-heading font-700 whitespace-nowrap" onclick="showTab('maas', this)">
+      💼 Maaş
+    </button>
+    <button class="tab-btn flex-1 min-w-[120px] rounded-xl px-4 py-3 text-sm font-heading font-700 whitespace-nowrap text-slate-400" onclick="showTab('kredi', this)">
+      🏦 Kredi
+    </button>
+    <button class="tab-btn flex-1 min-w-[120px] rounded-xl px-4 py-3 text-sm font-heading font-700 whitespace-nowrap text-slate-400" onclick="showTab('enerji', this)">
+      ⚡ Enerji
+    </button>
+    <button class="tab-btn flex-1 min-w-[120px] rounded-xl px-4 py-3 text-sm font-heading font-700 whitespace-nowrap text-slate-400" onclick="showTab('doviz', this)">
+      💱 Döviz/Altın
+    </button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="max-w-5xl mx-auto px-4 pb-16">
+
+  <!-- ====== MAAŞ HESAPLAYICI ====== -->
+  <div id="panel-maas" class="calc-panel active">
+    <div class="grid lg:grid-cols-2 gap-6">
+      <!-- Inputs -->
+      <div class="glass-card rounded-2xl p-6">
+        <div class="section-label">Maaş Bilgileri</div>
+        <h2 class="font-heading text-xl font-700 text-white mb-5">Brüt / Net Hesaplayıcı</h2>
+        <p class="text-slate-400 text-sm mb-5">2026 SGK, gelir vergisi ve damga vergisi hesaplı.</p>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-slate-300 text-sm mb-1.5 font-heading">Hesaplama Yönü</label>
+            <select id="maasYon" class="inp" onchange="maasYonChange()">
+              <option value="brut-to-net">Brütten → Net Hesapla</option>
+              <option value="net-to-brut">Netten → Brüt Hesapla</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 text-sm mb-1.5 font-heading" id="maasLabel">Brüt Maaş (₺)</label>
+            <input type="number" id="maasTutar" class="inp" placeholder="ör: 50000" value="50000" min="0" />
+          </div>
+          <div>
+            <label class="block text-slate-300 text-sm mb-1.5 font-heading">Çalışan Türü</label>
+            <select id="calisanTur" class="inp">
+              <option value="ozel">Özel Sektör</option>
+              <option value="devlet">Kamu (Devlet Memuru)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 text-sm mb-1.5 font-heading">Asgari Ücret Baz Al</label>
+            <select id="asgariUcret" class="inp" onchange="asgariUcretSec()">
+              <option value="manual">Manuel Giriş</option>
+              <option value="asgari2026">2026 Asgari Ücret (22.104 ₺ tahmini)</option>
+            </select>
+          </div>
+          <button class="btn-primary w-full mt-2" onclick="hesaplaMaas()">Hesapla →</button>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="glass-card rounded-2xl p-6" id="maasResultCard">
+        <div class="section-label">Hesaplama Sonucu</div>
+        <h2 class="font-heading text-xl font-700 text-white mb-5">Maaş Dökümü</h2>
+        <div id="maasResult">
+          <div class="text-slate-500 text-sm text-center py-12 font-mono">Hesapla butonuna basın...</div>
+        </div>
+        <div id="maasKopyaBtn" class="mt-4 hidden">
+          <button class="btn-copy" onclick="kopyala('maas')">📋 Sonucu Kopyala</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info box -->
+    <div class="mt-4 glass-card rounded-xl p-4 border-l-2 border-teal-500">
+      <p class="text-slate-400 text-xs font-mono">
+        <span class="text-teal-400 font-600">ℹ 2026 Parametreleri:</span>
+        SGK İşçi Payı %14 | Sağlık %5 | İşsizlik Sigortası %1 | Asgari Ücret Üzerindeki AGİ Kaldırıldı | Damga Vergisi %0,759
+      </p>
+    </div>
+  </div>
+
+  <!-- ====== KREDİ HESAPLAYICI ====== -->
+  <div id="panel-kredi" class="calc-panel">
+    <div class="grid lg:grid-cols-2 gap-6">
+      <div class="glass-card rounded-2xl p-6">
+        <div class="section-label">Kredi Bilgileri</div>
+        <h2 class="font-heading text-xl font-700 text-white mb-5">Kredi & Taksit Hesaplayıcı</h2>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-slate-300 text-sm mb-1.5 font-heading">Kredi Türü</label>
+            <select id="krediTur" class="inp" onchange="krediTurSec()">
+              <option value="konut">Konut Kredisi (aylık ~%2.99)</option>
+              <option value="tuksek">Tüketici Kredisi (aylık ~%4.99)</option>
+              <option value="tasit">Taşıt Kredisi (aylık ~%3.49)</option>
+              <option value="ozel">Özel Faiz Giriş</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 text-sm mb-1.5 font-heading">Kredi Tutarı (₺)</label>
+            <input type="number" id="krediTutar" class="inp" placeholder="ör: 1000000" value="1000000" min="0" />
+          </div>
+          <div>
+            <label class="block text-slate-300 text-sm mb-1.5 font-heading">Vade (Ay)</label>
+            <input type="number" id="krediVade" class="inp" placeholder="ör: 120" value="120" min="1" max="360" />
+          </div>
+          <div>
+            <label class="block text-slate-300 text-sm mb-1.5 font-heading">Aylık Faiz Oranı (%)</label>
+            <input type="number" id="krediFaiz" class="inp" placeholder="ör: 2.99" value="2.99" step="0.01" min="0" />
+          </div>
+          <button class="btn-primary w-full mt-2" onclick="hesaplaKredi()">Taksit Tablosu →</button>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6 overflow-auto max-h-[600px]">
+        <div class="section-label">Kredi Özeti</div>
+        <h2 class="font-heading text-xl font-700 text-white mb-5">Taksit Planı</h2>
+        <div id="krediResult">
+          <div class="text-slate-500 text-sm text-center py-12 font-mono">Kredi bilgilerini girin...</div>
+        </div>
+        <div id="krediKopyaBtn" class="mt-4 hidden">
+          <button class="btn-copy" onclick="kopyala('kredi')">📋 Sonucu Kopyala</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== ENERJİ HESAPLAYICI ====== -->
+  <div id="panel-enerji" class="calc-panel">
+    <div class="grid lg:grid-cols-2 gap-6">
+      <div class="glass-card rounded-2xl p-6">
+        <div class="section-label">Enerji Tüketimi</div>
+        <h2 class="font-heading text-xl font-700 text-white mb-5">Elektrik & Doğalgaz Tahmini</h2>
+        <p class="text-slate-400 text-sm mb-5">2026 güncel kademeli tarife baz alınmıştır (EPDK / BOTAŞ).</p>
+
+        <div class="space-y-4">
+          <div class="border-b border-white/5 pb-4">
+            <div class="text-teal-300 font-heading text-sm font-700 mb-3">⚡ Elektrik</div>
+            <div>
+              <label class="block text-slate-300 text-sm mb-1.5 font-heading">Aylık Tüketim (kWh)</label>
+              <input type="number" id="elektrikTuketim" class="inp" placeholder="ör: 250" value="250" min="0" />
+            </div>
+            <div class="mt-3">
+              <label class="block text-slate-300 text-sm mb-1.5 font-heading">Abone Tipi</label>
+              <select id="elektrikAbone" class="inp">
+                <option value="mesken">Mesken (Konut)</option>
+                <option value="ticarethane">Ticarethane</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="text-orange-400 font-heading text-sm font-700 mb-3">🔥 Doğalgaz</div>
+            <div>
+              <label class="block text-slate-300 text-sm mb-1.5 font-heading">Aylık Tüketim (m³)</label>
+              <input type="number" id="dogalgazTuketim" class="inp" placeholder="ör: 60" value="60" min="0" />
+            </div>
+            <div class="mt-3">
+              <label class="block text-slate-300 text-sm mb-1.5 font-heading">Bölge</label>
+              <select id="dogalgazBolge" class="inp">
+                <option value="istanbul">İstanbul (İGDAŞ)</option>
+                <option value="ankara">Ankara (EGO/GAZBIR)</option>
+                <option value="izmir">İzmir (İZGAZ)</option>
+                <option value="diger">Diğer İller</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-primary w-full mt-2" onclick="hesaplaEnerji()">Faturayı Hesapla →</button>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6">
+        <div class="section-label">Tahmini Fatura</div>
+        <h2 class="font-heading text-xl font-700 text-white mb-5">Enerji Dökümü</h2>
+        <div id="enerjiResult">
+          <div class="text-slate-500 text-sm text-center py-12 font-mono">Tüketim miktarlarını girin...</div>
+        </div>
+        <div id="enerjiKopyaBtn" class="mt-4 hidden">
+          <button class="btn-copy" onclick="kopyala('enerji')">📋 Sonucu Kopyala</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarife bilgisi -->
+    <div class="mt-4 glass-card rounded-xl p-4 border-l-2 border-orange-500">
+      <p class="text-slate-400 text-xs font-mono">
+        <span class="text-orange-400 font-600">ℹ 2026 Tarife:</span>
+        Mesken Elektrik — 0-150 kWh: 3,82 ₺/kWh | 151-240 kWh: 4,15 ₺/kWh | 241+ kWh: 5,91 ₺/kWh · Doğalgaz İst: 0-30 m³: 22,45 ₺/m³ | 31-90 m³: 25,10 ₺/m³ | 91+ m³: 30,40 ₺/m³ (tahmini 2026)
+      </p>
+    </div>
+  </div>
+
+  <!-- ====== DÖVİZ / ALTIN ====== -->
+  <div id="panel-doviz" class="calc-panel">
+    <div class="grid lg:grid-cols-2 gap-6">
+      <!-- Manuel çevirici -->
+      <div class="glass-card rounded-2xl p-6">
+        <div class="section-label">Manuel Kur Girişi</div>
+        <h2 class="font-heading text-xl font-700 text-white mb-2">Döviz & Altın Çevirici</h2>
+        <p class="text-slate-400 text-sm mb-5">Güncel kur/fiyatı kendiniz girerek hesaplayın.</p>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-slate-300 text-sm mb-1.5 font-heading">İşlem Türü</label>
+            <select id="dovizTur" class="inp" onchange="dovizTurSec()">
+              <option value="doviz">Döviz (USD / EUR / GBP)</option>
+              <option value="altin">Altın (Gram / Çeyrek / Yarım / Tam)</option>
+            </select>
+          </div>
+
+          <div id="dovizInputs">
+            <div>
+              <label class="block text-slate-300 text-sm mb-1.5 font-heading">Döviz Birimi</label>
+              <select id="dovizBirim" class="inp">
+                <option value="USD">ABD Doları (USD)</option>
+                <option value="EUR">Euro (EUR)</option>
+                <option value="GBP">İngiliz Sterlini (GBP)</option>
+                <option value="CHF">İsviçre Frankı (CHF)</option>
+                <option value="JPY">Japon Yeni (JPY)</option>
+              </select>
+            </div>
+            <div class="mt-3">
+              <label class="block text-slate-300 text-sm mb-1.5 font-heading">1 Birim = ? ₺ (Güncel Kur)</label>
+              <input type="number" id="dovizKur" class="inp" placeholder="ör: 38.50" value="38.50" step="0.01" min="0" />
+            </div>
+          </div>
+
+          <div id="altinInputs" class="hidden">
+            <div>
+              <label class="block text-slate-300 text-sm mb-1.5 font-heading">Altın Türü</label>
+              <select id="altinTur" class="inp">
+                <option value="gram">Gram Altın</option>
+                <option value="ceyrek">Çeyrek Altın</option>
+                <option value="yarim">Yarım Altın</option>
+                <option value="tam">Tam Altın (Cumhuriyet)</option>
+                <option value="ons">Ons Altın (USD)</option>
+              </select>
+            </div>
+            <div class="mt-3">
+              <label class="block text-slate-300 text-sm mb-1.5 font-heading">1 Birim Fiyatı (₺)</label>
+              <input type="number" id="altinFiyat" class="inp" placeholder="ör: 4200" value="4200" step="1" min="0" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-slate-300 text-sm mb-1.5 font-heading" id="dovizMiktarLabel">Döviz Miktarı</label>
+            <input type="number" id="dovizMiktar" class="inp" placeholder="ör: 1000" value="1000" min="0" step="0.01" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-300 text-sm mb-1.5 font-heading">Alış Komisyonu (%)</label>
+              <input type="number" id="alisKomisyon" class="inp" placeholder="ör: 0.5" value="0.5" step="0.1" min="0" />
+            </div>
+            <div>
+              <label class="block text-slate-300 text-sm mb-1.5 font-heading">Satış Komisyonu (%)</label>
+              <input type="number" id="satisKomisyon" class="inp" placeholder="ör: 0.5" value="0.5" step="0.1" min="0" />
+            </div>
+          </div>
+          <button class="btn-primary w-full mt-2" onclick="hesaplaDoviz()">Hesapla →</button>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6">
+        <div class="section-label">Dönüşüm Sonucu</div>
+        <h2 class="font-heading text-xl font-700 text-white mb-5">Hesaplama Detayı</h2>
+        <div id="dovizResult">
+          <div class="text-slate-500 text-sm text-center py-12 font-mono">Bilgileri girin ve hesaplayın...</div>
+        </div>
+
+        <!-- Referans Kurlar -->
+        <div class="mt-6 pt-4 border-t border-white/5">
+          <div class="text-xs text-slate-500 font-mono mb-3">📌 Tahmini 2026 Referans Kurları (güncel kurlar için bankanızı kontrol edin)</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-white/3 rounded-lg p-3 cursor-pointer hover:bg-teal-500/10 transition-all" onclick="kurDoldur('USD', 38.50)">
+              <div class="text-teal-300 font-mono font-500 text-sm">USD/TRY</div>
+              <div class="text-white font-heading font-700 text-lg">~38,50</div>
+            </div>
+            <div class="bg-white/3 rounded-lg p-3 cursor-pointer hover:bg-teal-500/10 transition-all" onclick="kurDoldur('EUR', 41.20)">
+              <div class="text-teal-300 font-mono font-500 text-sm">EUR/TRY</div>
+              <div class="text-white font-heading font-700 text-lg">~41,20</div>
+            </div>
+            <div class="bg-white/3 rounded-lg p-3 cursor-pointer hover:bg-teal-500/10 transition-all" onclick="kurDoldur('GBP', 49.80)">
+              <div class="text-teal-300 font-mono font-500 text-sm">GBP/TRY</div>
+              <div class="text-white font-heading font-700 text-lg">~49,80</div>
+            </div>
+            <div class="bg-white/3 rounded-lg p-3 cursor-pointer hover:bg-teal-500/10 transition-all" onclick="kurDoldur('CHF', 44.30)">
+              <div class="text-teal-300 font-mono font-500 text-sm">CHF/TRY</div>
+              <div class="text-white font-heading font-700 text-lg">~44,30</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="dovizKopyaBtn" class="mt-4 hidden">
+          <button class="btn-copy" onclick="kopyala('doviz')">📋 Sonucu Kopyala</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 glass-card rounded-xl p-4 border-l-2 border-teal-500">
+      <p class="text-slate-400 text-xs font-mono">
+        <span class="text-teal-400 font-600">⚠ Uyarı:</span>
+        Gösterilen referans kurlar 2026 tahminleridir. Gerçek zamanlı kur için TCMB, Borsa İstanbul veya bankanızı ziyaret edin.
+        Kart kutucuklarına tıklayarak kuru otomatik doldurabilirsiniz.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="border-t border-white/5 py-8 px-4 mt-4">
+  <div class="max-w-5xl mx-auto text-center">
+    <div class="text-slate-600 text-xs font-mono">
+      HesapLab · 2026 · Tüm hesaplamalar bilgilendirme amaçlıdır. Yasal bağlayıcılığı yoktur.
+    </div>
+  </div>
+</footer>
+
+<script>
+// ====================================================
+// THEME
+// ====================================================
+let isDark = true;
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.classList.toggle('dark', isDark);
+  document.documentElement.classList.toggle('light', !isDark);
+  document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+  document.getElementById('themeLabel').textContent = isDark ? 'Açık Mod' : 'Koyu Mod';
+}
+
+// ====================================================
+// TABS
+// ====================================================
+function showTab(name, btn) {
+  document.querySelectorAll('.calc-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.remove('active');
+    b.classList.add('text-slate-400');
+  });
+  document.getElementById('panel-' + name).classList.add('active');
+  btn.classList.add('active');
+  btn.classList.remove('text-slate-400');
+}
+
+// ====================================================
+// UTILITIES
+// ====================================================
+const fmt = (n) => new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+const fmtInt = (n) => new Intl.NumberFormat('tr-TR').format(Math.round(n));
+
+function resultRow(label, val, cls = '') {
+  return `<div class="result-row flex justify-between items-center py-3 px-1">
+    <span class="text-slate-400 text-sm">${label}</span>
+    <span class="font-mono font-500 text-sm ${cls}">${val}</span>
+  </div>`;
+}
+
+function resultSection(title) {
+  return `<div class="text-teal-400 text-xs font-heading font-600 uppercase tracking-widest mt-4 mb-1 px-1">${title}</div>`;
+}
+
+function resultHighlight(label, val, cls = 'text-teal-300') {
+  return `<div class="result-row flex justify-between items-center py-3 px-3 rounded-xl mt-2 mb-1" style="background:rgba(13,148,136,0.12)">
+    <span class="font-heading font-700 text-white text-sm">${label}</span>
+    <span class="font-mono font-700 text-lg ${cls}">${val}</span>
+  </div>`;
+}
+
+// ====================================================
+// MAAŞ HESAPLAYICI - 2026
+// ====================================================
+const MAAS_2026 = {
+  asgariUcret: 22104,
+  sgkIsci: 0.14,
+  saglik: 0.05,
+  issizlik: 0.01,
+  damgaVergisi: 0.00759,
+  vergiBazSinir: 22104, // AGİ kaldırıldı, yerine vergi istisnası
+  // 2026 gelir vergisi dilimleri (tahmini)
+  gelirVergiDilimleri: [
+    { limit: 158000, oran: 0.15 },
+    { limit: 330000, oran: 0.20 },
+    { limit: 800000, oran: 0.27 },
+    { limit: 4300000, oran: 0.35 },
+    { limit: Infinity, oran: 0.40 },
+  ]
+};
+
+function gelirVergisiHesapla(brutYillik, kesintilerYillik) {
+  const matrah = Math.max(0, brutYillik - kesintilerYillik);
+  let vergi = 0; let kalan = matrah; let oncekiLimit = 0;
+  for (const dilim of MAAS_2026.gelirVergiDilimleri) {
+    if (kalan <= 0) break;
+    const sinir = dilim.limit - oncekiLimit;
+    const buDilimde = Math.min(kalan, sinir);
+    vergi += buDilimde * dilim.oran;
+    kalan -= buDilimde;
+    oncekiLimit = dilim.limit;
+  }
+  return vergi / 12; // Aylık
+}
+
+let maasKopyaText = '';
+
+function maasYonChange() {
+  const yon = document.getElementById('maasYon').value;
+  document.getElementById('maasLabel').textContent = yon === 'brut-to-net' ? 'Brüt Maaş (₺)' : 'Net Maaş (₺)';
+}
+
+function asgariUcretSec() {
+  if (document.getElementById('asgariUcret').value === 'asgari2026') {
+    document.getElementById('maasTutar').value = MAAS_2026.asgariUcret;
+    document.getElementById('maasYon').value = 'brut-to-net';
+    maasYonChange();
+  }
+}
+
+function hesaplaMaas() {
+  const yon = document.getElementById('maasYon').value;
+  let tutar = parseFloat(document.getElementById('maasTutar').value) || 0;
+  if (tutar <= 0) { alert('Lütfen geçerli bir tutar girin.'); return; }
+
+  let brut;
+  if (yon === 'brut-to-net') {
+    brut = tutar;
+  } else {
+    // Net'ten brüt'e yaklaşık iterasyon
+    brut = tutar / 0.70; // ilk tahmin
+    for (let i = 0; i < 50; i++) {
+      const hesap = bruttenNet(brut);
+      const fark = hesap.net - tutar;
+      if (Math.abs(fark) < 0.01) break;
+      brut -= fark / 0.7;
+    }
+  }
+
+  const h = bruttenNet(brut);
+  const satirlar = [
+    { label: 'Brüt Maaş', val: `${fmt(h.brut)} ₺`, cls: 'text-white' },
+    null, // ayraç
+    { label: 'SGK İşçi Payı (%14)', val: `-${fmt(h.sgkIsci)} ₺`, cls: 'badge-negative' },
+    { label: 'Genel Sağlık Sigortası (%5)', val: `-${fmt(h.saglik)} ₺`, cls: 'badge-negative' },
+    { label: 'İşsizlik Sigortası (%1)', val: `-${fmt(h.issizlik)} ₺`, cls: 'badge-negative' },
+    null,
+    { label: 'SGK Matrahı', val: `${fmt(h.sgkMatrah)} ₺`, cls: 'badge-neutral' },
+    { label: 'Hesaplanan Gelir Vergisi', val: `-${fmt(h.gelirVergisi)} ₺`, cls: 'badge-negative' },
+    { label: 'Damga Vergisi (%0,759)', val: `-${fmt(h.damgaVergisi)} ₺`, cls: 'badge-negative' },
+    null,
+    { label: 'Toplam Kesinti', val: `-${fmt(h.toplamKesinti)} ₺`, cls: 'badge-negative' },
+  ];
+
+  let html = '<div>';
+  let kopyaLines = ['=== MAAŞ HESAPLAMA 2026 ==='];
+  for (const s of satirlar) {
+    if (!s) { html += '<div class="border-b border-white/5 my-1"></div>'; kopyaLines.push('---'); continue; }
+    html += resultRow(s.label, s.val, s.cls);
+    kopyaLines.push(`${s.label}: ${s.val}`);
+  }
+  html += resultHighlight('🎉 NET MAAŞ', `${fmt(h.net)} ₺`);
+  kopyaLines.push(`NET MAAŞ: ${fmt(h.net)} ₺`);
+
+  // İşveren maliyeti
+  const isverenSgk = h.brut * 0.175; // %17.5
+  const isverenIssizlik = h.brut * 0.02;
+  const isverenMaliyet = h.brut + isverenSgk + isverenIssizlik;
+  html += resultSection('İşveren Maliyeti');
+  html += resultRow('İşveren SGK Payı (%17,5)', `${fmt(isverenSgk)} ₺`, 'badge-neutral');
+  html += resultRow('İşveren İşsizlik (%2)', `${fmt(isverenIssizlik)} ₺`, 'badge-neutral');
+  html += resultHighlight('Toplam İşveren Maliyeti', `${fmt(isverenMaliyet)} ₺`, 'text-orange-300');
+  kopyaLines.push(`Toplam İşveren Maliyeti: ${fmt(isverenMaliyet)} ₺`);
+
+  html += '</div>';
+  maasKopyaText = kopyaLines.join('\n');
+  document.getElementById('maasResult').innerHTML = html;
+  document.getElementById('maasKopyaBtn').classList.remove('hidden');
+}
+
+function bruttenNet(brut) {
+  const sgkIsci = brut * MAAS_2026.sgkIsci;
+  const saglik = brut * MAAS_2026.saglik;
+  const issizlik = brut * MAAS_2026.issizlik;
+  const toplamSgk = sgkIsci + saglik + issizlik;
+  const sgkMatrah = brut - toplamSgk;
+  // Yıllık matrah için aylık çarp → vergi hesapla → aylık böl
+  const gelirVergisi = gelirVergisiHesapla(brut * 12, toplamSgk * 12);
+  const damgaVergisi = brut * MAAS_2026.damgaVergisi;
+  const toplamKesinti = toplamSgk + gelirVergisi + damgaVergisi;
+  const net = brut - toplamKesinti;
+  return { brut, sgkIsci, saglik, issizlik, sgkMatrah, gelirVergisi, damgaVergisi, toplamKesinti, net };
+}
+
+// ====================================================
+// KREDİ HESAPLAYICI
+// ====================================================
+const krediFaizler = { konut: 2.99, tuksek: 4.99, tasit: 3.49 };
+let krediKopyaText = '';
+
+function krediTurSec() {
+  const tur = document.getElementById('krediTur').value;
+  if (tur !== 'ozel') {
+    document.getElementById('krediFaiz').value = krediFaizler[tur] || 2.99;
+  }
+}
+
+function hesaplaKredi() {
+  const tutar = parseFloat(document.getElementById('krediTutar').value) || 0;
+  const vade = parseInt(document.getElementById('krediVade').value) || 0;
+  const faizAylik = parseFloat(document.getElementById('krediFaiz').value) / 100 || 0;
+
+  if (tutar <= 0 || vade <= 0 || faizAylik <= 0) { alert('Lütfen tüm alanları doldurun.'); return; }
+
+  const taksit = tutar * (faizAylik * Math.pow(1 + faizAylik, vade)) / (Math.pow(1 + faizAylik, vade) - 1);
+  const toplamOdeme = taksit * vade;
+  const toplamFaiz = toplamOdeme - tutar;
+
+  let html = '';
+  // Özet
+  html += resultHighlight('Aylık Taksit', `${fmt(taksit)} ₺`);
+  html += resultRow('Kredi Tutarı', `${fmt(tutar)} ₺`, 'text-white');
+  html += resultRow('Vade', `${vade} Ay`, 'badge-neutral');
+  html += resultRow('Aylık Faiz Oranı', `%${faizAylik * 100}`, 'badge-neutral');
+  html += resultRow('Yıllık Faiz Oranı', `%${fmt(faizAylik * 12 * 100)}`, 'badge-neutral');
+  html += resultRow('Toplam Ödenecek', `${fmt(toplamOdeme)} ₺`, 'text-white');
+  html += resultHighlight('Toplam Faiz Yükü', `${fmt(toplamFaiz)} ₺`, 'text-orange-300');
+
+  // Taksit tablosu (ilk 12 ay + son 3)
+  html += resultSection('Taksit Planı (Seçili Aylar)');
+  html += `<div class="overflow-x-auto mt-2 rounded-xl" style="max-height:280px;overflow-y:auto">
+  <table class="kredi-table w-full" style="border-collapse:collapse">
+    <thead><tr>
+      <th>Ay</th><th>Taksit</th><th>Anapara</th><th>Faiz</th><th>Kalan</th>
+    </tr></thead><tbody>`;
+
+  let kalan = tutar;
+  let kopyaLines = ['=== KREDİ HESAPLAMA 2026 ===', `Tutar: ${fmt(tutar)} ₺ | Vade: ${vade} Ay | Aylık Faiz: %${faizAylik*100}`, `Aylık Taksit: ${fmt(taksit)} ₺ | Toplam: ${fmt(toplamOdeme)} ₺ | Faiz Yükü: ${fmt(toplamFaiz)} ₺`, '---', 'Ay | Taksit | Anapara | Faiz | Kalan'];
+
+  const gosterAylar = new Set();
+  for (let i = 1; i <= Math.min(12, vade); i++) gosterAylar.add(i);
+  for (let i = Math.max(1, vade - 2); i <= vade; i++) gosterAylar.add(i);
+
+  for (let ay = 1; ay <= vade; ay++) {
+    const faizOdeme = kalan * faizAylik;
+    const anaparaOdeme = taksit - faizOdeme;
+    kalan = Math.max(0, kalan - anaparaOdeme);
+    if (gosterAylar.has(ay)) {
+      html += `<tr><td class="text-teal-400 font-600">${ay}</td><td>${fmt(taksit)} ₺</td><td class="badge-positive">${fmt(anaparaOdeme)} ₺</td><td class="badge-negative">${fmt(faizOdeme)} ₺</td><td class="badge-neutral">${fmt(kalan)} ₺</td></tr>`;
+      kopyaLines.push(`${ay} | ${fmt(taksit)} | ${fmt(anaparaOdeme)} | ${fmt(faizOdeme)} | ${fmt(kalan)}`);
+    } else if (ay === 13 && vade > 15) {
+      html += `<tr><td colspan="5" class="text-center text-slate-500 text-xs py-2">... ${vade - 15} ay daha ...</td></tr>`;
+    }
+  }
+  html += '</tbody></table></div>';
+  krediKopyaText = kopyaLines.join('\n');
+  document.getElementById('krediResult').innerHTML = html;
+  document.getElementById('krediKopyaBtn').classList.remove('hidden');
+}
+
+// ====================================================
+// ENERJİ HESAPLAYICI - 2026
+// ====================================================
+const elektrikTarife = {
+  mesken: [
+    { limit: 150, fiyat: 3.82 },
+    { limit: 240, fiyat: 4.15 },
+    { limit: Infinity, fiyat: 5.91 },
+  ],
+  ticarethane: [
+    { limit: 500, fiyat: 6.45 },
+    { limit: Infinity, fiyat: 7.80 },
+  ]
+};
+
+const dogalgazTarife = {
+  istanbul: [{ limit: 30, fiyat: 22.45 }, { limit: 90, fiyat: 25.10 }, { limit: Infinity, fiyat: 30.40 }],
+  ankara:   [{ limit: 30, fiyat: 21.80 }, { limit: 90, fiyat: 24.50 }, { limit: Infinity, fiyat: 29.80 }],
+  izmir:    [{ limit: 30, fiyat: 22.10 }, { limit: 90, fiyat: 24.90 }, { limit: Infinity, fiyat: 30.00 }],
+  diger:    [{ limit: 30, fiyat: 21.50 }, { limit: 90, fiyat: 24.20 }, { limit: Infinity, fiyat: 29.50 }],
+};
+
+function kademehesapla(miktar, tarifeler) {
+  let tutar = 0; let kalan = miktar; let oncekiLimit = 0;
+  const detay = [];
+  for (const t of tarifeler) {
+    if (kalan <= 0) break;
+    const sinir = t.limit - oncekiLimit;
+    const buKademe = Math.min(kalan, sinir);
+    const bedel = buKademe * t.fiyat;
+    if (buKademe > 0) detay.push({ miktar: buKademe, fiyat: t.fiyat, bedel });
+    tutar += bedel;
+    kalan -= buKademe;
+    oncekiLimit = t.limit;
+  }
+  return { tutar, detay };
+}
+
+let enerjiKopyaText = '';
+
+function hesaplaEnerji() {
+  const elek = parseFloat(document.getElementById('elektrikTuketim').value) || 0;
+  const gaz = parseFloat(document.getElementById('dogalgazTuketim').value) || 0;
+  const aboneTur = document.getElementById('elektrikAbone').value;
+  const bolge = document.getElementById('dogalgazBolge').value;
+
+  const elekHesap = kademehesapla(elek, elektrikTarife[aboneTur]);
+  const gazHesap = kademehesapla(gaz, dogalgazTarife[bolge]);
+
+  // Sabit bedeller (tahmini 2026)
+  const elektrikSabit = aboneTur === 'mesken' ? 42.80 : 128.50;
+  const gazSabit = 38.20;
+  const dagitimBedeli = elek * 0.68; // yaklaşık
+  const kdvElek = (elekHesap.tutar + elektrikSabit + dagitimBedeli) * 0.10;
+  const kdvGaz = (gazHesap.tutar + gazSabit) * 0.10;
+  const toplamElek = elekHesap.tutar + elektrikSabit + dagitimBedeli + kdvElek;
+  const toplamGaz = gazHesap.tutar + gazSabit + kdvGaz;
+  const toplamFatura = toplamElek + toplamGaz;
+
+  let html = '';
+  let kopyaLines = ['=== ENERJİ FATURA TAHMİNİ 2026 ==='];
+
+  // Elektrik
+  html += resultSection('⚡ Elektrik Faturası');
+  html += resultRow(`Tüketim (${elek} kWh)`, '', '');
+  for (const d of elekHesap.detay) {
+    html += resultRow(`  ${fmt(d.miktar)} kWh × ${fmt(d.fiyat)} ₺`, `${fmt(d.bedel)} ₺`, 'badge-neutral');
+  }
+  html += resultRow('Dağıtım Bedeli', `${fmt(dagitimBedeli)} ₺`, 'badge-neutral');
+  html += resultRow('Sabit Tüketim Bedeli', `${fmt(elektrikSabit)} ₺`, 'badge-neutral');
+  html += resultRow('KDV (%10)', `${fmt(kdvElek)} ₺`, 'badge-neutral');
+  html += resultHighlight('Elektrik Toplamı', `${fmt(toplamElek)} ₺`);
+  kopyaLines.push(`Elektrik: ${fmt(toplamElek)} ₺ (${elek} kWh)`);
+
+  // Doğalgaz
+  html += resultSection('🔥 Doğalgaz Faturası');
+  html += resultRow(`Tüketim (${gaz} m³)`, '', '');
+  for (const d of gazHesap.detay) {
+    html += resultRow(`  ${fmt(d.miktar)} m³ × ${fmt(d.fiyat)} ₺`, `${fmt(d.bedel)} ₺`, 'badge-neutral');
+  }
+  html += resultRow('Sabit Tüketim Bedeli', `${fmt(gazSabit)} ₺`, 'badge-neutral');
+  html += resultRow('KDV (%10)', `${fmt(kdvGaz)} ₺`, 'badge-neutral');
+  html += resultHighlight('Doğalgaz Toplamı', `${fmt(toplamGaz)} ₺`, 'text-orange-300');
+  kopyaLines.push(`Doğalgaz: ${fmt(toplamGaz)} ₺ (${gaz} m³)`);
+
+  // Genel toplam
+  html += resultSection('📊 Aylık Toplam');
+  html += resultHighlight('🏠 Tahmini Toplam Fatura', `${fmt(toplamFatura)} ₺`, 'text-yellow-300');
+  kopyaLines.push(`TOPLAM FATURA: ${fmt(toplamFatura)} ₺`);
+
+  enerjiKopyaText = kopyaLines.join('\n');
+  document.getElementById('enerjiResult').innerHTML = html;
+  document.getElementById('enerjiKopyaBtn').classList.remove('hidden');
+}
+
+// ====================================================
+// DÖVİZ / ALTIN
+// ====================================================
+let dovizKopyaText = '';
+
+function dovizTurSec() {
+  const tur = document.getElementById('dovizTur').value;
+  const isDoviz = tur === 'doviz';
+  document.getElementById('dovizInputs').classList.toggle('hidden', !isDoviz);
+  document.getElementById('altinInputs').classList.toggle('hidden', isDoviz);
+  document.getElementById('dovizMiktarLabel').textContent = isDoviz ? 'Döviz Miktarı' : 'Altın Miktarı (adet/gram)';
+}
+
+function kurDoldur(birim, kur) {
+  document.getElementById('dovizTur').value = 'doviz';
+  dovizTurSec();
+  document.getElementById('dovizBirim').value = birim;
+  document.getElementById('dovizKur').value = kur;
+}
+
+function hesaplaDoviz() {
+  const tur = document.getElementById('dovizTur').value;
+  const miktar = parseFloat(document.getElementById('dovizMiktar').value) || 0;
+  const alisK = parseFloat(document.getElementById('alisKomisyon').value) / 100 || 0;
+  const satisK = parseFloat(document.getElementById('satisKomisyon').value) / 100 || 0;
+
+  if (miktar <= 0) { alert('Lütfen bir miktar girin.'); return; }
+
+  let birimAdi, kur, html = '', kopyaLines = ['=== DÖVİZ / ALTIN ÇEVİRİCİ 2026 ==='];
+
+  if (tur === 'doviz') {
+    birimAdi = document.getElementById('dovizBirim').value;
+    kur = parseFloat(document.getElementById('dovizKur').value) || 0;
+    if (kur <= 0) { alert('Lütfen kur girin.'); return; }
+
+    const alisFiyat = kur * (1 - alisK);
+    const satisFiyat = kur * (1 + satisK);
+    const tlKarsiligi = miktar * kur;
+    const alisKarsiligi = miktar * alisFiyat;
+    const satisKarsiligi = miktar * satisFiyat;
+    const spread = satisFiyat - alisFiyat;
+
+    html += resultHighlight(`${fmt(miktar)} ${birimAdi} = ${fmt(tlKarsiligi)} ₺`);
+    html += resultSection('Döviz Detayı');
+    html += resultRow('Orta Kur', `${fmt(kur)} ₺`, 'text-white');
+    html += resultRow(`Alış Kuru (-%${alisK*100})`, `${fmt(alisFiyat)} ₺`, 'badge-negative');
+    html += resultRow(`Satış Kuru (+%${satisK*100})`, `${fmt(satisFiyat)} ₺`, 'badge-positive');
+    html += resultRow('Spread (Makas)', `${fmt(spread)} ₺`, 'badge-neutral');
+    html += resultSection('TL Karşılıkları');
+    html += resultRow(`${fmt(miktar)} ${birimAdi} Alış Kuru ile`, `${fmt(alisKarsiligi)} ₺`, 'badge-negative');
+    html += resultRow(`${fmt(miktar)} ${birimAdi} Orta Kur ile`, `${fmt(tlKarsiligi)} ₺`, 'text-white');
+    html += resultRow(`${fmt(miktar)} ${birimAdi} Satış Kuru ile`, `${fmt(satisKarsiligi)} ₺`, 'badge-positive');
+
+    kopyaLines.push(`${fmt(miktar)} ${birimAdi} = ${fmt(tlKarsiligi)} ₺ (ort kur: ${fmt(kur)})`, `Alış: ${fmt(alisKarsiligi)} ₺ | Satış: ${fmt(satisKarsiligi)} ₺`);
+  } else {
+    // Altın
+    const altinTur = document.getElementById('altinTur').value;
+    const fiyat = parseFloat(document.getElementById('altinFiyat').value) || 0;
+    if (fiyat <= 0) { alert('Lütfen altın fiyatı girin.'); return; }
+
+    const altinAdlari = { gram: 'Gram Altın', ceyrek: 'Çeyrek Altın', yarim: 'Yarım Altın', tam: 'Tam (Cumhuriyet)', ons: 'Ons Altın' };
+    birimAdi = altinAdlari[altinTur] || altinTur;
+    const toplam = miktar * fiyat;
+    const alisKarsiligi = toplam * (1 - alisK);
+    const satisKarsiligi = toplam * (1 + satisK);
+
+    html += resultHighlight(`${fmt(miktar)} × ${birimAdi}`, `${fmt(toplam)} ₺`);
+    html += resultSection('Altın Detayı');
+    html += resultRow('Birim Fiyat', `${fmt(fiyat)} ₺`, 'text-white');
+    html += resultRow('Miktar', `${fmt(miktar)}`, 'badge-neutral');
+    html += resultRow(`Alış (-komisyon)`, `${fmt(alisKarsiligi)} ₺`, 'badge-negative');
+    html += resultRow(`Satış (+komisyon)`, `${fmt(satisKarsiligi)} ₺`, 'badge-positive');
+    html += resultRow('Orta Değer', `${fmt(toplam)} ₺`, 'text-white');
+
+    kopyaLines.push(`${fmt(miktar)} ${birimAdi} = ${fmt(toplam)} ₺ (birim: ${fmt(fiyat)} ₺)`);
+  }
+
+  dovizKopyaText = kopyaLines.join('\n');
+  document.getElementById('dovizResult').innerHTML = html;
+  document.getElementById('dovizKopyaBtn').classList.remove('hidden');
+}
+
+// ====================================================
+// KOPYALA
+// ====================================================
+function kopyala(tur) {
+  const texts = { maas: maasKopyaText, kredi: krediKopyaText, enerji: enerjiKopyaText, doviz: dovizKopyaText };
+  const text = texts[tur] || '';
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const btns = document.querySelectorAll('.btn-copy');
+    btns.forEach(b => {
+      if (b.getAttribute('onclick') === `kopyala('${tur}')`) {
+        b.textContent = '✅ Kopyalandı!';
+        b.classList.add('copied');
+        setTimeout(() => { b.textContent = '📋 Sonucu Kopyala'; b.classList.remove('copied'); }, 2500);
+      }
+    });
+  }).catch(() => {
+    prompt('Aşağıdaki metni kopyalayın:', text);
+  });
+}
+</script>
+</body>
+</html>
